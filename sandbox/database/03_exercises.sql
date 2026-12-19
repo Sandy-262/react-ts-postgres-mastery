@@ -1,0 +1,12 @@
+-- Beginner -> Pro PostgreSQL Practice Exercises (run via psql!)
+-- Compare your answers against 04_solutions.sql
+
+-- 1. [Beginner] List all students with experience_level = 'Java Dev', sorted by full_name.
+-- 2. [Beginner] Anti-join: Find students with ZERO enrollments.
+-- 3. [Intermediate] Revenue & paid order count per course track using FILTER (WHERE ...).
+-- 4. [Intermediate] Find courses whose JSONB metadata has "javaBridge": true.
+-- 5. [Pro] Use DENSE_RANK() to find the top scorer(s) inside each course.
+-- 6. [Pro] Daily cumulative paid revenue using SUM() OVER (ORDER BY ...).
+-- 7. [Pro / PG17] Project course JSONB tags into relational rows using JSON_TABLE().
+-- 8. [Pro / PG17] Perform a MERGE into enrollments and inspect merge_action().
+-- 9. [Pro] Run EXPLAIN (ANALYZE, BUFFERS) on a filtered JOIN and inspect scan types.
