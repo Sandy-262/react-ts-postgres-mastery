@@ -32,6 +32,7 @@ export const Layout: React.FC<LayoutProps> = ({ route, onNavigate, children }) =
   const [searchOpen, setSearchOpen] = useState(false);
   const [scrollPct, setScrollPct] = useState(0);
 
+  const isLanding = route.page === 'home';
   const pctDone = Math.round((completedModules.length / ALL_MODULES.length) * 100);
 
   useEffect(() => {
@@ -90,25 +91,76 @@ export const Layout: React.FC<LayoutProps> = ({ route, onNavigate, children }) =
             </span>
             <span style={{ textAlign: 'left' }}>
               <span className="brand-title">StackBridge</span>
-              <span className="brand-sub">React · TS · Postgres for Java Devs</span>
+              <span className="brand-sub">React · TS · Postgres</span>
             </span>
           </button>
+
+          <nav className="top-nav-links" aria-label="Primary navigation" style={{ marginLeft: '0.6rem' }}>
+            <button
+              type="button"
+              className={`top-nav-link ${route.page === 'module' ? 'active' : ''}`}
+              onClick={() => go({ page: 'module', moduleId: ALL_MODULES[0].id })}
+            >
+              Lessons
+            </button>
+            <button
+              type="button"
+              className={`top-nav-link ${route.page === 'playground' ? 'active' : ''}`}
+              onClick={() => go({ page: 'playground', tab: 'sql' })}
+            >
+              Practice Labs
+            </button>
+            <button
+              type="button"
+              className={`top-nav-link ${route.page === 'rosetta' ? 'active' : ''}`}
+              onClick={() => go({ page: 'rosetta' })}
+            >
+              Java Bridge
+            </button>
+            <button
+              type="button"
+              className={`top-nav-link ${route.page === 'teacher' ? 'active' : ''}`}
+              onClick={() => go({ page: 'teacher' })}
+            >
+              Teacher Kit
+            </button>
+            <button
+              type="button"
+              className={`top-nav-link ${route.page === 'cheatsheets' ? 'active' : ''}`}
+              onClick={() => go({ page: 'cheatsheets' })}
+            >
+              Cheat Sheets
+            </button>
+          </nav>
         </div>
 
         <div className="header-actions">
-          <button type="button" className="search-trigger" onClick={() => setSearchOpen(true)}>
+          <button type="button" className="search-trigger" style={{ minWidth: isLanding ? 170 : 200 }} onClick={() => setSearchOpen(true)}>
             <Search size={15} />
-            <span className="search-label">Search guide…</span>
+            <span className="search-label">Search…</span>
             <span className="kbd">⌘K</span>
           </button>
 
-          <span className="xp-pill" title="Earned from completed modules, quizzes & SQL labs">
-            <Sparkles size={13} /> {xp} XP
-          </span>
+          {!isLanding && (
+            <>
+              <span className="xp-pill" title="Earned from completed modules, quizzes & SQL labs">
+                <Sparkles size={13} /> {xp} XP
+              </span>
+              <span className="progress-pill">
+                <CheckCircle2 size={13} /> {completedModules.length}/{ALL_MODULES.length}
+              </span>
+            </>
+          )}
 
-          <span className="progress-pill">
-            <CheckCircle2 size={13} /> {completedModules.length}/{ALL_MODULES.length}
-          </span>
+          {isLanding && (
+            <button
+              type="button"
+              className="btn btn-primary btn-sm"
+              onClick={() => go({ page: 'module', moduleId: ALL_MODULES[0].id })}
+            >
+              Start Learning
+            </button>
+          )}
 
           <button type="button" className="icon-btn" onClick={toggleTheme} aria-label="Toggle color theme" title="Toggle light/dark mode">
             {theme === 'light' ? <Moon size={17} /> : <Sun size={17} />}
@@ -116,71 +168,100 @@ export const Layout: React.FC<LayoutProps> = ({ route, onNavigate, children }) =
         </div>
       </header>
 
-      <div className="shell">
-        <div className={`drawer-backdrop ${drawerOpen ? 'open' : ''}`} onClick={() => setDrawerOpen(false)} />
-        <aside className={`sidebar ${drawerOpen ? 'open' : ''}`} aria-label="Course navigation">
-          <div className="sidebar-progress-card">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.78rem', fontWeight: 700 }}>
-              <span>Your Mastery</span>
-              <span>{pctDone}%</span>
-            </div>
-            <div className="progress-bar-track">
-              <div className="progress-bar-fill" style={{ width: `${pctDone}%` }} />
-            </div>
-            <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '0.4rem' }}>
-              {completedModules.length === ALL_MODULES.length
-                ? 'All modules mastered! 🎉'
-                : `${ALL_MODULES.length - completedModules.length} modules left to Pro`}
-            </div>
-          </div>
-
-          <button type="button" className={`nav-item ${route.page === 'home' ? 'active' : ''}`} onClick={() => go({ page: 'home' })}>
-            <Home size={15} /> <span className="nav-item-text">Home &amp; Learning Path</span>
-          </button>
-          <button type="button" className={`nav-item ${route.page === 'playground' ? 'active' : ''}`} onClick={() => go({ page: 'playground', tab: 'sql' })}>
-            <FlaskConical size={15} /> <span className="nav-item-text">Live Sandboxes &amp; SQL Lab</span>
-          </button>
-          <button type="button" className={`nav-item ${route.page === 'rosetta' ? 'active' : ''}`} onClick={() => go({ page: 'rosetta' })}>
-            <Coffee size={15} /> <span className="nav-item-text">Java Rosetta Stone</span>
-          </button>
-          <button type="button" className={`nav-item ${route.page === 'teacher' ? 'active' : ''}`} onClick={() => go({ page: 'teacher' })}>
-            <GraduationCap size={15} /> <span className="nav-item-text">Teacher Plan &amp; Interviews</span>
-          </button>
-          <button type="button" className={`nav-item ${route.page === 'cheatsheets' ? 'active' : ''}`} onClick={() => go({ page: 'cheatsheets' })}>
-            <FileText size={15} /> <span className="nav-item-text">Printable Cheat Sheets</span>
-          </button>
-
-          {TRACK_ORDER.map((trackId) => {
-            const meta = TRACK_META[trackId];
-            const mods = ALL_MODULES.filter((m) => m.track === trackId);
-            return (
-              <div key={trackId}>
-                <div className="sidebar-section-label">
-                  <span className="track-dot" style={{ background: meta.color }} />
-                  {meta.label}
-                </div>
-                {mods.map((m) => {
-                  const active = route.page === 'module' && route.moduleId === m.id;
-                  const done = completedModules.includes(m.id);
-                  return (
-                    <button
-                      key={m.id}
-                      type="button"
-                      className={`nav-item ${active ? 'active' : ''} ${done ? 'completed' : ''}`}
-                      onClick={() => go({ page: 'module', moduleId: m.id })}
-                    >
-                      <span className="nav-item-num">{done ? '✓' : m.number}</span>
-                      <span className="nav-item-text" title={m.title}>{m.title}</span>
-                    </button>
-                  );
-                })}
+      {isLanding ? (
+        <div className="landing-shell">
+          <div className={`drawer-backdrop ${drawerOpen ? 'open' : ''}`} onClick={() => setDrawerOpen(false)} />
+          {drawerOpen && (
+            <aside className="sidebar open" aria-label="Mobile menu">
+              <button type="button" className="nav-item active" onClick={() => go({ page: 'home' })}>
+                <Home size={15} /> <span className="nav-item-text">Home (Start Here)</span>
+              </button>
+              <button type="button" className="nav-item" onClick={() => go({ page: 'module', moduleId: ALL_MODULES[0].id })}>
+                <CheckCircle2 size={15} /> <span className="nav-item-text">All 13 Lessons</span>
+              </button>
+              <button type="button" className="nav-item" onClick={() => go({ page: 'playground', tab: 'sql' })}>
+                <FlaskConical size={15} /> <span className="nav-item-text">Practice Labs &amp; SQL</span>
+              </button>
+              <button type="button" className="nav-item" onClick={() => go({ page: 'rosetta' })}>
+                <Coffee size={15} /> <span className="nav-item-text">Java Bridge Table</span>
+              </button>
+              <button type="button" className="nav-item" onClick={() => go({ page: 'teacher' })}>
+                <GraduationCap size={15} /> <span className="nav-item-text">Teacher Plan &amp; Q&amp;A</span>
+              </button>
+              <button type="button" className="nav-item" onClick={() => go({ page: 'cheatsheets' })}>
+                <FileText size={15} /> <span className="nav-item-text">Cheat Sheets</span>
+              </button>
+            </aside>
+          )}
+          <main style={{ flex: 1 }}>{children}</main>
+        </div>
+      ) : (
+        <div className="shell">
+          <div className={`drawer-backdrop ${drawerOpen ? 'open' : ''}`} onClick={() => setDrawerOpen(false)} />
+          <aside className={`sidebar ${drawerOpen ? 'open' : ''}`} aria-label="Course navigation">
+            <div className="sidebar-progress-card">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.78rem', fontWeight: 700 }}>
+                <span>Your Progress</span>
+                <span>{pctDone}%</span>
               </div>
-            );
-          })}
-        </aside>
+              <div className="progress-bar-track">
+                <div className="progress-bar-fill" style={{ width: `${pctDone}%` }} />
+              </div>
+              <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '0.4rem' }}>
+                {completedModules.length === ALL_MODULES.length
+                  ? 'All modules completed! 🎉'
+                  : `${completedModules.length} of ${ALL_MODULES.length} lessons done`}
+              </div>
+            </div>
 
-        <main className="main-area">{children}</main>
-      </div>
+            <button type="button" className="nav-item" onClick={() => go({ page: 'home' })}>
+              <Home size={15} /> <span className="nav-item-text">Home (Start Here)</span>
+            </button>
+            <button type="button" className={`nav-item ${route.page === 'playground' ? 'active' : ''}`} onClick={() => go({ page: 'playground', tab: 'sql' })}>
+              <FlaskConical size={15} /> <span className="nav-item-text">Practice Labs &amp; SQL</span>
+            </button>
+            <button type="button" className={`nav-item ${route.page === 'rosetta' ? 'active' : ''}`} onClick={() => go({ page: 'rosetta' })}>
+              <Coffee size={15} /> <span className="nav-item-text">Java Bridge Table</span>
+            </button>
+            <button type="button" className={`nav-item ${route.page === 'teacher' ? 'active' : ''}`} onClick={() => go({ page: 'teacher' })}>
+              <GraduationCap size={15} /> <span className="nav-item-text">Teacher Plan &amp; Q&amp;A</span>
+            </button>
+            <button type="button" className={`nav-item ${route.page === 'cheatsheets' ? 'active' : ''}`} onClick={() => go({ page: 'cheatsheets' })}>
+              <FileText size={15} /> <span className="nav-item-text">Cheat Sheets</span>
+            </button>
+
+            {TRACK_ORDER.map((trackId) => {
+              const meta = TRACK_META[trackId];
+              const mods = ALL_MODULES.filter((m) => m.track === trackId);
+              return (
+                <div key={trackId}>
+                  <div className="sidebar-section-label">
+                    <span className="track-dot" style={{ background: meta.color }} />
+                    {meta.label}
+                  </div>
+                  {mods.map((m) => {
+                    const active = route.page === 'module' && route.moduleId === m.id;
+                    const done = completedModules.includes(m.id);
+                    return (
+                      <button
+                        key={m.id}
+                        type="button"
+                        className={`nav-item ${active ? 'active' : ''} ${done ? 'completed' : ''}`}
+                        onClick={() => go({ page: 'module', moduleId: m.id })}
+                      >
+                        <span className="nav-item-num">{done ? '✓' : m.number}</span>
+                        <span className="nav-item-text" title={m.title}>{m.title}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              );
+            })}
+          </aside>
+
+          <main className="main-area">{children}</main>
+        </div>
+      )}
 
       <SearchModal open={searchOpen} onClose={() => setSearchOpen(false)} onNavigate={go} />
     </>
